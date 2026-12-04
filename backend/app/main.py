@@ -216,7 +216,7 @@ def create_app(settings: Settings | None = None, *, transport: httpx.BaseTranspo
                 service = None
                 store = None
 
-    app = FastAPI(title="Pattern Studio local workbench API", version="0.2.0", debug=False,
+    app = FastAPI(title="Pattern Studio local workbench API", version="0.2.1", debug=False,
                   docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.add_middleware(LocalApiBoundary)
 

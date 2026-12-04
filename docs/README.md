@@ -7,6 +7,7 @@
 - [前端接入](guides/frontend-integration.md)说明正式界面、旧版入口、会话和接口映射。
 - [本地处理上限](guides/local-processing-limits.md)记录各工序的像素边界、测量条件与结果。
 - [线稿、轮廓与数据集](guides/p1-lineart-dataset.md)说明算法入口、数据集审计与清单下载。
+- [v0.2.1 线稿模型与发布记录](releases/v0.2.1.md)记录模型来源、推理参数和验收范围。
 - [配色决定记录](guides/palette-review.md)保存当前正式界面的视觉决策与验证依据。
 
 ## 接口契约

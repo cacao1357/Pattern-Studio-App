@@ -10,6 +10,7 @@ storage/
 /model/*
 !/model/inference.json
 !/model/model.pt
+!/model/refiner.pt
 !/model/leftrefill/
 /model/leftrefill/*
 !/model/leftrefill/inference.py

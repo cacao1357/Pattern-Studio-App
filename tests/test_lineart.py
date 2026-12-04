@@ -118,3 +118,22 @@ def test_model_tiles_preserve_native_coordinates_and_edge_padding(shape):
         assert len(seen) > 1
     else:
         assert len(seen) == 1
+
+
+def test_extract_model_lineart_reports_resolution_routing_metadata(monkeypatch):
+    def fake_predict(image):
+        return np.full((image.height, image.width), 0.75, dtype=np.float32), "cuda"
+
+    monkeypatch.setattr(model_lineart, "_predict", fake_predict)
+
+    standard = model_lineart.extract_model_lineart(Image.new("RGB", (1024, 768), "white"))
+    assert standard.metadata["inference_mode"] == "stage1-tiled"
+    assert standard.metadata["refiner_sha256"] is None
+    assert standard.metadata["tile_stride"] == model_lineart.TILE_STRIDE
+    assert standard.metadata["gate_alpha"] == 1.0
+    assert standard.metadata["gate_beta"] == 1.0
+
+    highres = model_lineart.extract_model_lineart(Image.new("RGB", (1280, 768), "white"))
+    assert highres.metadata["inference_mode"] == "c2f-refiner"
+    assert highres.metadata["refiner_sha256"] == model_lineart.REFINER_SHA256
+    assert highres.metadata["tile_stride"] == model_lineart.C2F_TILE_STRIDE

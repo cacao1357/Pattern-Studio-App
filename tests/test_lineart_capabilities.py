@@ -13,6 +13,7 @@ from test_api_p0 import client_for
 def installed_model(tmp_path, monkeypatch):
     monkeypatch.setattr(model_lineart, "MODEL_DIR", tmp_path)
     (tmp_path / "model.pt").write_bytes(b"test checkpoint" * 100)
+    (tmp_path / "refiner.pt").write_bytes(b"test refiner" * 100)
     (tmp_path / "inference.json").write_text(json.dumps(model_lineart.INFERENCE_SPEC), encoding="utf-8")
     monkeypatch.setattr(model_lineart.importlib.util, "find_spec", lambda name: object())
     return tmp_path
@@ -40,14 +41,15 @@ def test_missing_dependency_is_reported_without_import(installed_model, monkeypa
     assert result["reason"] == "dependencies_missing"
 
 
-@pytest.mark.parametrize("artifact", ["model.pt", "inference.json"])
+@pytest.mark.parametrize("artifact", ["model.pt", "refiner.pt", "inference.json"])
 def test_missing_artifact_is_reported(installed_model, artifact):
     (installed_model / artifact).unlink()
     assert model_lineart.model_capability()["reason"] == "model_files_missing"
 
 
-def test_lfs_pointer_is_not_an_installed_model(installed_model):
-    (installed_model / "model.pt").write_text("version https://git-lfs.github.com/spec/v1\noid sha256:placeholder\n")
+@pytest.mark.parametrize("artifact", ["model.pt", "refiner.pt"])
+def test_lfs_pointer_is_not_an_installed_model(installed_model, artifact):
+    (installed_model / artifact).write_text("version https://git-lfs.github.com/spec/v1\noid sha256:placeholder\n")
     assert model_lineart.model_capability()["reason"] == "model_files_missing"
 
 

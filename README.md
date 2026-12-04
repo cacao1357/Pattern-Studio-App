@@ -4,7 +4,7 @@
 
 ## Windows 快速开始
 
-1. 在 [v0.2.0 下载页](https://github.com/cacao1357/Pattern-Studio-App/releases/tag/v0.2.0) 的 **Assets** 中选择 **Pattern-Studio-0.2.0-windows-x64.zip**。这是完整的 Windows 64 位便携包，内置 Python 3.11、CPU 推理环境、TGS-Net 线稿权重和 LeftRefill 微调提示向量。GitHub 的 **Source code** 是供开发用的源码快照。
+1. 在 [v0.2.1 下载页](https://github.com/cacao1357/Pattern-Studio-App/releases/tag/v0.2.1) 的 **Assets** 中选择 **Pattern-Studio-0.2.1-windows-x64.zip**。这是完整的 Windows 64 位便携包，内置 Python 3.11、CPU 推理环境、TGS-Net v3 与 C2F 精修权重和 LeftRefill 微调提示向量。GitHub 的 **Source code** 是供开发用的源码快照。
 2. 将 ZIP **完整解压**到路径较短、当前用户可写的目录，例如 `D:\Apps`。进入 `Pattern-Studio`，双击 **Start.cmd** 并保持终端打开。
 3. 用浏览器打开 [本地工作台](http://127.0.0.1:8765/)。点「添加纹样」或上传自己的 PNG/JPEG。第一次可用一张背景干净的小图，在「提取」选「本地模型」，生成线稿后进入「矢量」，保存并导出 SVG。
 
@@ -20,11 +20,13 @@
 | 检查并导出 | 在「平铺」做 2×2 或 3×3 接缝预览。批量导出可选原图、PNG、SVG，ZIP 按原图分组并保留来源和已登记的许可。 |
 | 继续或批量处理 | 首页可恢复上次工作，也可开始新的选入列表。纹样库保存各图与版本。批次在需裁切、修复或人工确认处暂停，进度可在任务中心查阅。 |
 
-批量导出每次最多 500 个版本、合计 128 MiB。不同工序有独立像素和时间限制，大图可先显式创建工作副本。处理质量请结合原图检查，尤其是实物照片中的细线、孔洞和低对比区域。[各工序实测上限](https://github.com/cacao1357/Pattern-Studio-App/blob/v0.2.0/docs/guides/local-processing-limits.md)
+批量导出每次最多 500 个版本、合计 128 MiB。不同工序有独立像素和时间限制，大图可先显式创建工作副本。处理质量请结合原图检查，尤其是实物照片中的细线、孔洞和低对比区域。[各工序实测上限](https://github.com/cacao1357/Pattern-Studio-App/blob/v0.2.1/docs/guides/local-processing-limits.md)
 
 ## 本地线稿模型
 
-主包中的 `model/model.pt` 与 `model/inference.json` 对应 TGS-Net（HRNet-W18 + U-Net++）。模型以 512×512 窗口、256 像素步长重叠推理，阈值为 0.5，部署参数为 `gate_alpha=0`。便携包默认使用 CPU。下面是可选的 NVIDIA GPU 路线。
+工作台的「本地模型」使用训练项目推荐的 TGS-Net v3 平衡档。`model/model.pt` 和 `model/inference.json` 来自训练运行 `v3_warm_prod-seed42`，`model/refiner.pt` 来自与之配对的 `c2f-refiner-v3prod12k`。平衡档的阈值为 0.5，纹理抑制和纹样保护增益均为 1.0。
+
+输入长边 ≤ 1024 像素时，系统以 512×512 窗口、256 像素步长在原始像素坐标上推理。长边 > 1024 像素时，系统使用全图 512×512 先验和步长 384 的 C2F 瓦片精修。两种路线均输出与输入同尺寸的透明底黑线 PNG。直接矢量化上限为 100 万像素，超过上限时先显式创建工作副本。便携包默认使用 CPU，支持通过下述方式启用 NVIDIA GPU 加速。
 
 ### GPU 加速与 LeftRefill 局部修复
 
@@ -60,13 +62,13 @@ LeftRefill 使用 CUDA FP16，显存不足会报告错误。SD2 基础权重适�
 需要 64 位 Python 3.11。Windows 是本项目验证的平台。安装 Git LFS 后，克隆仓库并在根目录执行以下命令。这里使用 CPU 版 PyTorch，GPU 用户可采用上面的 CUDA 版本。
 
 ```powershell
-git lfs pull --include="model/model.pt" --exclude=""
+git lfs pull --include="model/model.pt,model/refiner.pt" --exclude=""
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install . segmentation-models-pytorch==0.5.0 timm==1.0.31
 .\.venv\Scripts\python.exe -B scripts/serve_api.py
 ```
 
-运行代码位于 `backend/app/` 与 `frontend/next-v2/`。旧版对照页位于 [本机 /legacy/](http://127.0.0.1:8765/legacy/)。开发者可安装 `.[dev]` 并运行 `python -m pytest -q`，前端测试使用 Node.js 22+ 执行 `node --test frontend/tests/*.test.mjs`。[项目文档与接口索引](https://github.com/cacao1357/Pattern-Studio-App/blob/v0.2.0/docs/README.md)
+运行代码位于 `backend/app/` 与 `frontend/next-v2/`。旧版对照页位于 [本机 /legacy/](http://127.0.0.1:8765/legacy/)。开发者可安装 `.[dev]` 并运行 `python -m pytest -q`，前端测试使用 Node.js 22+ 执行 `node --test frontend/tests/*.test.mjs`。[项目文档与接口索引](https://github.com/cacao1357/Pattern-Studio-App/blob/v0.2.1/docs/README.md)
 
 发布包使用 [python-build-standalone 20261110](https://github.com/astral-sh/python-build-standalone/releases/tag/20261110) 的 CPython 3.11.18 Windows x64 运行时及项目依赖的二进制发行包。Python 和依赖的许可文件随运行时保留。维护者在 Windows 上备好 Git LFS 权重与 uv 后，可用 `python scripts/package_windows.py <运行时.tar.gz>` 从工作区构建便携包，产物位于 `dist/`。

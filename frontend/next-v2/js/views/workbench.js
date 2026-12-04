@@ -492,7 +492,7 @@ function errorText(error) {
 /** health.capabilities.lineart_model.reason 的中文说明（只描述前置检查）。 */
 const LINEART_REASON_TEXT = {
   dependencies_missing: "缺少模型运行依赖（torch、图像分割与骨干模型库，详见 README）。",
-  model_files_missing: "模型权重或配置文件尚未安装（model/model.pt、model/inference.json）。",
+  model_files_missing: "模型权重或配置文件尚未安装（model/model.pt、model/refiner.pt、model/inference.json）。",
   model_config_invalid: "模型配置与推理规格不一致，请检查 model/inference.json。",
   model_check_failed: "模型前置检查执行失败，暂时无法判断模型是否可用。",
 };

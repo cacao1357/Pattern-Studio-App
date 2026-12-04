@@ -20,9 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_SHA = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
 APP_PATHS = [
     "README.md", "Start.cmd", ".env.example", "pyproject.toml", "backend/app", "frontend",
-    "model/model.pt", "model/inference.json", "model/leftrefill", "scripts/serve_api.py",
-    "scripts/seedream_validate.py", "scripts/backup_restore.py", "scripts/validate_local_repair.py",
+    "model/leftrefill",
+    "scripts/serve_api.py", "scripts/seedream_validate.py", "scripts/backup_restore.py",
+    "scripts/validate_local_repair.py",
 ]
+LINEART_MODEL_PATHS = ("model/model.pt", "model/refiner.pt", "model/inference.json")
 
 
 def project_files():
@@ -33,6 +35,8 @@ def project_files():
         if name.startswith("frontend/") and name.endswith(".md"):
             continue
         yield ROOT / name
+    # The model files come from the working tree, including a locally copied refiner.
+    yield from (ROOT / name for name in LINEART_MODEL_PATHS)
 
 
 def main():
@@ -45,8 +49,11 @@ def main():
         if hashlib.file_digest(stream, "sha256").hexdigest() != RUNTIME_SHA:
             parser.error("Unexpected standalone CPython archive.")
     with (ROOT / "model/model.pt").open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != "e63084fb76094a0f3e9e4623f733e9351450e8c077475f97c81197bd3928cdc6":
-            parser.error("Pull the release TGS checkpoint with git lfs pull.")
+        if hashlib.file_digest(stream, "sha256").hexdigest() != "d1aa5c94e666ef25b08f49792e8ba30e0eb03bae49321215073cded62991c144":
+            parser.error("Pull the release TGS-Net v3 checkpoint with git lfs pull.")
+    with (ROOT / "model/refiner.pt").open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != "decb6d9956b63be3f2837b72f77de38f3fde27cd9b2be83f872c4cb2e6de028c":
+            parser.error("Pull the release C2F Refiner checkpoint with git lfs pull.")
     spec = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     output = ROOT / "dist" / f"Pattern-Studio-{spec['version']}-windows-x64.zip"
     output.parent.mkdir(exist_ok=True)
