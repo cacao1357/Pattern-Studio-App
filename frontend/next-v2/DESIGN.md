@@ -1,6 +1,6 @@
 # 纹样工作台 · 前端设计规范
 
-> 状态：已接入本机服务（`/api/v1`）。旧前端文件保留在 `frontend/` 根目录，通过 `/legacy/` 只读对照。
+> 状态：已接入本机服务（`/api/v1`）。旧前端文件保留在 `frontend/` 根目录，可通过 `/legacy/` 对照。两套页面共用可写的本机 API。
 > 接入架构、接口映射与回退见 [docs/guides/frontend-integration.md](../../docs/guides/frontend-integration.md)。
 
 ---
@@ -26,7 +26,7 @@
 
 只使用 `css/tokens.css` 的变量，不在视图样式里写死颜色；透明度用 `color-mix(in srgb, var(--token) n%, transparent)`
 （派生色，改令牌即全站跟随；需要 Chrome 111+ / Safari 16.2+ / Firefox 113+）。
-改完令牌跑 `python scripts/check_contrast.py` 复核 WCAG 对比度。
+改完令牌跑 `python scripts/validation/check_contrast.py` 复核 WCAG 对比度。
 
 字体（全部本机已有，不联网）：
 
@@ -43,7 +43,7 @@
 - mono 只留给编号、路径、单位、快捷键；普通标签用 `--font-sans`。
 - 中文界面：可见文案不中英混杂；允许保留英文的只有模型名、文件格式、路径、单位、编号、评级与快捷键。
 - 文案以功能与结果为主：先写能做什么、产出什么，再写限制；「本机 / 云端」等系统边界只在必要处出现，首屏不堆状态小字。
-- 只写功能事实，不写自我保证：不写「不上传云端」「不写入浏览器存储」「不加载第三方脚本」「原图不动 / 结果保留」「不影响其他步骤」这类隐私与稳定性承诺，也不在正文重复按钮上已有的动作。系统边界只在设置与使用说明的「现状」表里按事实写一次（如「04 候选层与 06 局部修复会调用云端」）；云端调用、失败与取消的后果属于功能信息，必须保留。
+- 只写功能事实，不写自我保证：不写「不上传云端」「不写入浏览器存储」「不加载第三方脚本」「原图不动 / 结果保留」「不影响其他步骤」这类隐私与稳定性承诺，也不在正文重复按钮上已有的动作。系统边界只在设置与使用说明的「现状」表里按事实写一次（如「03 云端修复、04 云端候选与 05 云端线稿会上传素材」）；云端调用、失败与取消的后果属于功能信息，必须保留。
 - 标题用 `text-wrap: balance`，窄屏下调低 `--text-hero`，避免最后一行只剩一个字。
 
 间距：4 / 8 / 12 / 16 / 24 / 32 / 48。圆角：控件 `--r-sm` / `--r`，纸面 `--r-xs`，大卡 `--r-lg`，胶囊 `--r-pill`。
@@ -128,7 +128,7 @@ export default {
 - 每组头部有勾选框；多选栏提供「全选」「移出工作台」「删除选中」。工作台「全选」会先读完剩余分页；删除是永久删除整组（原图、全部版本、文件与任务记录），一次确认后逐个执行，单个组失败不阻断其他组并汇总原因；删除当前组会结束会话。
 - 上传完成后若后端返回近似版本，先开“发现近似版本”抽屉：可改用已有版本的规范输入，或保留新上传继续；新上传不自动删除。
 - 画布只显示真实纹样；对比只在有同图原件/规范输入时可用；裁切框、蒙版笔触坐标按真实像素换算。
-- 右侧参数按工序切换：来源=上传/库入口；裁切=坐标+比例；修复=可跳过的云端局部修复；候选=云端生成与选层；提取=本地/云端/OpenCV/颜色；蒙版=笔刷；矢量=PNG 转 SVG 参数；平铺=规格/接缝/导出。
+- 右侧参数按工序切换：来源=上传/库入口；裁切=坐标+比例；修复=可跳过的本地或云端局部修复；候选=云端生成与选层；提取=本地/云端/OpenCV/颜色；蒙版=笔刷；矢量=PNG 转 SVG 参数；平铺=规格/接缝/导出。
 - 蒙版笔迹按真实像素记录：一笔是**一条圆头描边路径**（半透明宽带 + 一条细中线），不是逐点圆圈；
   采样点按笔刷大小抽稀后再提交，提交给后端的仍是 `{mode, radius, points[]}`。
 - 任务运行中按钮禁用，显示真实步骤进度与 `job.error.message`；云端未配置时整段显示 blockers 与「去设置」。
@@ -146,7 +146,7 @@ export default {
 
 - 左侧粘性目录（云端服务 / 本机处理 / 关于）+ 右侧区块卡；≤900 目录变横向 tabs。
 - 云端：模型、接口地址、API Key 输入与行内保存、清除；密钥不回显。
-- 云端调用：付费开关、价格确认与 blockers；不再设置预算、单次预留或调用上限。
+- 云端调用：一个开关同步控制付费与价格确认，单独展示 blockers；不再设置预算、单次预留或调用上限。
 - 本机处理：`/health` 的 worker、版本与 limits（只读），提示数据在 `storage/api`。
 - 底部粘性保存条：有字段改动或已配置密钥需要从旧存储迁移时启用；迁移只提交 `revision + api_key_action=keep`，无需重输密钥。PUT 带 `revision`，409 提示重新读取；保存后刷新 settings 与云端状态。
 - 有未保存修改时，站内链接离开会先确认，刷新/关闭标签页交给浏览器确认。
@@ -167,7 +167,7 @@ export default {
 ### 5.5 任务（`js/views/tasks.js`）
 
 - 任务索引按 `/api/v1/jobs` 分页，支持状态筛选与关键词（类型、编号、错误）；详情显示状态、时间、尝试次数、输入纹样、错误与产物缩略图。
-- 失败任务可重试（由服务端判定是否允许；云端调用需重新确认），运行中任务可取消；打开工作台按任务产物/输入纹样与工序定位。
+- 按服务端允许的状态提供重试与取消。云端任务执行前可以取消，结果未知时先核对调用记录和账单；打开工作台按任务产物/输入纹样与工序定位。
 - 有运行中任务时每 3 秒刷新；页面隐藏时暂停，切回后补一次。
 
 ### 5.6 使用说明（`js/views/notes.js`）
@@ -188,13 +188,14 @@ export default {
 ```
 frontend/next-v2/
 ├─ index.html
-├─ css/  tokens.css base.css shell.css home.css workbench.css library.css tasks.css settings.css notes.css
+├─ css/  tokens.css base.css shell.css home.css workbench.css batch.css library.css tasks.css settings.css notes.css
 ├─ js/   app.js api.js store.js format.js motion.js icons.js motifs.js data.js samples.js
+│        batch.js compare.js processing.js svg-edit.js
 │        views/ home.js workbench.js tasks.js library.js settings.js notes.js
+│               batch-export.js pattern-meta.js pattern-picker.js processing-panel.js
 ├─ assets/  favicon.svg 与 assets/demo 的工序样例图（页面成果仍用真实纹样）
 ├─ README.md
 └─ DESIGN.md
 ```
 
-同级 `frontend/next-v2-backup-20261110/` 与 `frontend/next/` 是仅保留在本机的旧版草稿（如存在），
-已写入 `.gitignore`；本目录的最终版以 Git 中的提交为准。
+本机旧草稿保存在 `design/local/`，正式界面以本目录为准。

@@ -15,6 +15,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
+
 from app.schemas.contracts import VectorOptions
 from app.services.vector import vectorize
 

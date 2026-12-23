@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const python = process.argv[2] || "D:/CondaEnvs/pattern-studio/python.exe";
 const edge = process.env.PATTERN_STUDIO_TEST_EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const temp = await mkdtemp(path.join(tmpdir(), "pattern-a-browser-"));

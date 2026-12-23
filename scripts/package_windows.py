@@ -22,7 +22,7 @@ APP_PATHS = [
     "README.md", "Start.cmd", ".env.example", "pyproject.toml", "backend/app", "frontend",
     "model/leftrefill",
     "scripts/serve_api.py", "scripts/seedream_validate.py", "scripts/backup_restore.py",
-    "scripts/validate_local_repair.py",
+    "scripts/validation/validate_local_repair.py",
 ]
 LINEART_MODEL_PATHS = ("model/model.pt", "model/refiner.pt", "model/inference.json")
 
@@ -55,8 +55,8 @@ def main():
         if hashlib.file_digest(stream, "sha256").hexdigest() != "decb6d9956b63be3f2837b72f77de38f3fde27cd9b2be83f872c4cb2e6de028c":
             parser.error("Pull the release C2F Refiner checkpoint with git lfs pull.")
     spec = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    output = ROOT / "dist" / f"Pattern-Studio-{spec['version']}-windows-x64.zip"
-    output.parent.mkdir(exist_ok=True)
+    output = ROOT / "dist" / f"v{spec['version']}" / f"Pattern-Studio-{spec['version']}-windows-x64.zip"
+    output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         parser.error(f"Output already exists: {output}")
     with tempfile.TemporaryDirectory(dir=output.parent) as work:

@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 from uuid import uuid4
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
 from app.config import load_settings
 from app.schemas.finishing import RepairRequest, RepairDecision

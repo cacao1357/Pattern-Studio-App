@@ -1,9 +1,8 @@
 """Serve the integrated workbench shell and the preserved legacy shell.
 
 The new shell lives in ``frontend/next-v2`` and owns ``/``.  The previous
-frontend files stay untouched in ``frontend/`` and remain reachable read-only
-under ``/legacy/`` for comparison and rollback.  Nothing here reads request
-bodies or touches project data.
+frontend files remain available under ``/legacy/`` for comparison. This module
+serves static files only. Both shells can write through the same local API.
 """
 
 from pathlib import Path

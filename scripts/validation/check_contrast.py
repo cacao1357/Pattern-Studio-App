@@ -2,8 +2,8 @@
 
 用法（在仓库根目录执行）：
 
-    python scripts/check_contrast.py                       # 默认检查 frontend/next-v2/css/tokens.css
-    python scripts/check_contrast.py path/to/tokens.css
+    python scripts/validation/check_contrast.py                       # 默认检查 frontend/next-v2/css/tokens.css
+    python scripts/validation/check_contrast.py path/to/tokens.css
 
 令牌直接从 CSS 里解析，改完配色只要重跑这个脚本，不用手抄色号。
 只支持字面量（#rrggbb / rgb[a]()）；color-mix() 之类派生令牌会被跳过。
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CSS = ROOT / "frontend" / "next-v2" / "css" / "tokens.css"
 
 TOKEN_RE = re.compile(

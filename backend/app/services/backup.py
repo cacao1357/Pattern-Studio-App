@@ -27,7 +27,7 @@ SOURCE_TYPES = {
     "scripts": {".py", ".ps1", ".mjs"}, "docs": {".md"},
     "samples": {".md", ".csv", ".json", ".jsonl"},
 }
-LOCAL_ONLY_DIRS = {"docs/local", "frontend/next", "frontend/next-v2-backup-20261110"}
+LOCAL_ONLY_DIRS = {"datasets", "design/local", "docs/local", "frontend/next", "frontend/next-v2-backup-20261110"}
 REQUIRED = {"pyproject.toml", ".env.example", "backend/app/main.py", "scripts/serve_api.py", DATABASE}
 TABLES = {"assets", "provider_calls", "images", "local_jobs", "local_keys", "asset_relations",
           "local_pipelines", "feedback", "consents", "ai_flows", "repair_decisions"}

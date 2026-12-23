@@ -1,5 +1,5 @@
 // New workbench integration smoke: isolated data, real local worker, no cloud calls.
-// Run: node scripts/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe
+// Run: node scripts/validation/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe
 // --pages-only checks all pages plus layout; --layout-only checks responsive assets and drawer.
 // --entry-only checks workbench resume and starting fresh without deleting library versions.
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const python = process.argv[2] || "D:/CondaEnvs/pattern-studio/python.exe";
 const browserExecutable = process.env.PATTERN_STUDIO_TEST_BROWSER || process.env.PATTERN_STUDIO_TEST_EDGE || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const temp = await mkdtemp(path.join(tmpdir(), "pattern-v2-browser-"));

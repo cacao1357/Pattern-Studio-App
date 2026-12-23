@@ -1,5 +1,7 @@
 # C 矢量化实施与交接记录
 
+当前状态：矢量化与 P1 集成已进入 `main`（见合并提交 `753bf0a`、`12ed2da`）。以下分支安排是当时的交接记录。开发样例评测与[共同固定样本验收](collaboration-action-plan.md#8-验收与测试)分开记录。
+
 更新：2026-11-04。负责人已按本次用户授权在 `zgx` 集成 C 与候选/P1 分支，准备验证后合入 `main`。集成保留 main 的来源继承修复，并按实际适配器记录 SVG 算法版本。以下 2026-11-03 记录中的 `hmy` PR 目标及“不合并”限制仅描述原交付阶段。
 
 日期：2026-11-03。范围：透明 PNG → SVG、本地换色与预览导出追溯。开发与验证没有真实云端调用。按用户后续授权，Git 交付固定使用 `codex/member-c-vectorization` 分支及其同一个 PR；本轮不合并。
@@ -21,7 +23,7 @@ PR 目标分支为 `hmy`：本轮基线的 P0 提交 `5a8072c` 已在远端 `hmy
 5. 合成后 SVG 原先继承 PNG 算法标识；现改用 adapter_version。换色资产显式记录 `safe-svg-palette-v1`，几何来源通过父 SVG 追溯。
 6. 修正现有浏览器夹具对 upload 三返回值的旧解包方式，使其能够继续到浏览器启动阶段。
 
-实现：`backend/app/services/vector.py`、`local_workbench.py` 的矢量发布区域、`svg_edit.py` 的版本字段、`assisted_workbench.py` 的一个 SVG 版本字段、`backend/app/versions.py`。测试：`tests/test_vector_c.py`、`backend/tests/test_a_workflow.py`。工具：`scripts/validate_c_vector.py`、`scripts/compare_c_vector.py`。
+实现：`backend/app/services/vector.py`、`local_workbench.py` 的矢量发布区域、`svg_edit.py` 的版本字段、`assisted_workbench.py` 的一个 SVG 版本字段、`backend/app/versions.py`。测试：`tests/test_vector_c.py`、`backend/tests/test_a_workflow.py`。工具：`scripts/validation/validate_c_vector.py`、`scripts/validation/compare_c_vector.py`。
 
 ## 版本、参数和兼容
 
@@ -69,17 +71,17 @@ color/medium 本次单次运行耗时约 34–39ms，旧版约 29–57ms；详�
 
 ## 复现
 
-在项目根目录执行（项目已可编辑安装）：
+从当前源码复现时，在根目录使用已装好依赖的项目环境。下列脚本路径已同步到现有目录。
 
 ```powershell
-$py = 'G:/CondaEnvs/pattern-studio/python.exe'
+$py = '.\.venv\Scripts\python.exe'
 & $py -B -m pytest -q
 node frontend/tests/settings.test.mjs
-& $py -B scripts/validate_c_vector.py before --baseline-ref 5a8072cb28da6bcad60e8c3d0186fb44cf4a042c
-& $py -B scripts/validate_c_vector.py after
+& $py -B scripts/validation/validate_c_vector.py before --baseline-ref 5a8072cb28da6bcad60e8c3d0186fb44cf4a042c
+& $py -B scripts/validation/validate_c_vector.py after
 # 仅独立验收工具需要；安装到忽略目录，不改变项目环境/依赖合同。
 & $py -m pip install --target storage/validation/c/tools resvg-py==0.5.0
-& $py -B scripts/compare_c_vector.py
+& $py -B scripts/validation/compare_c_vector.py
 git diff --check
 ```
 

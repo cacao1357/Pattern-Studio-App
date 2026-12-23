@@ -29,8 +29,10 @@ frontend/dist/
 build/
 dist/
 
-# Local model delivery packages (weights and private evaluation samples)
-/model-package-2026-11-13/
+# Keep dataset files private, including deliveries unpacked at the old location.
+/datasets/*
+!/datasets/README.md
+/model-package-*/
 
 # Local environments, tool caches and machine-generated files
 .venv/
@@ -47,6 +49,7 @@ Thumbs.db
 # Local IDE workspace
 .idea/
 
-# Superseded frontend drafts kept only on this machine, not part of the repo
+# Local design archives and their original locations in older checkouts
+/design/local/
 /frontend/next/
 /frontend/next-v2-backup-20261110/

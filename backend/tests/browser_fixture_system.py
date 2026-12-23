@@ -108,7 +108,7 @@ def make_synthetic_fixture(local, store, output_dir):
 
 
 def make_gt_vectors(local, store, output_dir):
-    input_dir = ROOT / "model-package-2026-11-13" / "inputs" / "electronic"
+    input_dir = ROOT / "datasets" / "lineart" / "model-package-2026-11-13" / "inputs" / "electronic"
     samples = []
     for name in SAMPLE_NAMES:
         source_path = input_dir / name

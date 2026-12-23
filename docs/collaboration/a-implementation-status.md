@@ -1,6 +1,6 @@
 # A 实施与交接记录
 
-当前整理、文件去向及验证见 [2026-11-22 整理记录](maintenance-2026-11-22.md)。
+本文按实施阶段保留当时的结果和限制。当前模型与实测范围见 [v0.2.1 发布记录](../releases/v0.2.1.md)，文件去向见 [12 月整理记录](maintenance-2026-12-23.md) 和 [11 月整理记录](maintenance-2026-11-22.md)。复现命令已同步到现有目录，历史分支、授权与验收结论只适用于对应阶段。
 
 ## 2026-11-22 一键处理与全流程复核
 
@@ -16,7 +16,7 @@
 node --test --test-concurrency=2 frontend/tests/*.test.mjs
 $env:PYTHONPATH = (Resolve-Path backend).Path
 python -B -m pytest -q backend/tests/test_a_workflow.py backend/tests/test_batch_workbench.py backend/tests/test_pattern_library.py
-node scripts/validate_v2_integration.mjs (Get-Command python).Source --batch-only
+node scripts/validation/validate_v2_integration.mjs (Get-Command python).Source --batch-only
 ```
 
 ## 2026-11-22 工作台功能与模型实测
@@ -31,7 +31,7 @@ node scripts/validate_v2_integration.mjs (Get-Command python).Source --batch-onl
 
 用户反馈裁切修复只得到局部图，本次补齐 A 负责的接受结果与整图集成，不修改成员模型或生成算法。新增 `services/repair_restore.py`，按原尺寸裁切链累计坐标，在接受本地候选时仅回填编辑蒙版内像素，保留完整画布的其余 RGBA；接受资产使用完整尺寸与坐标系，记录来源与局部框，现有前端采纳后自动切到整图。支持连续裁切，来源含旋转/缩放或无效坐标时在提交前明确拒绝，不消耗推理；外部裁切且未上传完整原图的输入无法回填。候选预览保持局部图，原图与旧结果不覆盖。
 
-验证：`PYTHONPATH=backend` 下运行 `python -B -m pytest backend/tests/test_local_repair.py backend/tests/test_image_history.py -q`，35 项通过；合入前在隔离导出目录连同 SVG 图形与矢量模块共 61 项通过，前端全部模块 167 项通过。新增覆盖候选/合成两种接受、连续裁切、透明 RGBA/蒙版孔洞/羽化、重复接受幂等、按图历史、整图 ZIP 导出及非法来源提前拒绝。Codex 原生辅助 Agent 独立只读审查发现的无裁切缩小工作副本边界，以及完整尺寸透明/合成/预处理/工作副本的输入兼容性，均已修复并回归。真实受限 GPU 验证 `python -B scripts/validate_local_repair.py --output storage/validation/local-repair-backfill-20261116` 成功，约 14.48 秒，512×512 图块接受后生成 768×640 整图，回填逐像素符合预期、区外变化 0、云调用 0；产物与报告在上述忽略目录。合成样本用于流程验证，不代表真实文物素材修复质量通过。提交、推送及合入状态以 Git / PR 记录为准。
+验证：`PYTHONPATH=backend` 下运行 `python -B -m pytest backend/tests/test_local_repair.py backend/tests/test_image_history.py -q`，35 项通过；合入前在隔离导出目录连同 SVG 图形与矢量模块共 61 项通过，前端全部模块 167 项通过。新增覆盖候选/合成两种接受、连续裁切、透明 RGBA/蒙版孔洞/羽化、重复接受幂等、按图历史、整图 ZIP 导出及非法来源提前拒绝。Codex 原生辅助 Agent 独立只读审查发现的无裁切缩小工作副本边界，以及完整尺寸透明/合成/预处理/工作副本的输入兼容性，均已修复并回归。真实受限 GPU 验证 `python -B scripts/validation/validate_local_repair.py --output storage/validation/local-repair-backfill-20261116` 成功，约 14.48 秒，512×512 图块接受后生成 768×640 整图，回填逐像素符合预期、区外变化 0、云调用 0；产物与报告在上述忽略目录。合成样本用于流程验证，不代表真实文物素材修复质量通过。提交、推送及合入状态以 Git / PR 记录为准。
 
 ## 2026-11-16 中期报告对应的系统改进
 
@@ -44,7 +44,7 @@ node scripts/validate_v2_integration.mjs (Get-Command python).Source --batch-onl
 实际验证：
 
 - 新增后端 SVG 编辑回归 9 项通过；既有矢量、按图历史、本地修复回归 40 项通过。前端完整模块测试 167 项通过；最终精度与提示调整后，编辑、叠加、引导和集成 88 项定向复测通过。
-- `node scripts/validate_system_editing.mjs D:/CondaEnvs/pattern-studio/python.exe`：独立临时 API/Chrome 验证复合路径两图形一孔洞、真实指针选择/拖动、孔洞空白不误选、删除、撤销重做、不可变保存、来源继承、刷新重开，以及 fit/100%/200% 叠加画布一致。11 项检查通过，无浏览器错误、外网流量、修复任务或云端调用。
+- `node scripts/validation/validate_system_editing.mjs D:/CondaEnvs/pattern-studio/python.exe`：独立临时 API/Chrome 验证复合路径两图形一孔洞、真实指针选择/拖动、孔洞空白不误选、删除、撤销重做、不可变保存、来源继承、刷新重开，以及 fit/100%/200% 叠加画布一致。11 项检查通过，无浏览器错误、外网流量、修复任务或云端调用。
 - 三张交付电子纹样 GT 经现有黑白矢量化后，组件数分别 558、455、45；实际前端绘制层重组与原 SVG 的 Chrome 栅格结果逐像素一致。这只验证编辑拆分/绘制未改变既有结果，不代表模型在文物照片上的准确率。报告与截图在被忽略的 `storage/validation/system-improvements-20261116/`。
 - Python 复现：设置 `PYTHONPATH=backend` 后运行 `python -B -m pytest backend/tests/test_svg_elements.py tests/test_vector_c.py backend/tests/test_image_history.py backend/tests/test_local_repair.py -q`；前端使用 `node --test frontend/tests/*.test.mjs`。本轮没有以训练或付费调用替代系统测试。
 
@@ -52,7 +52,7 @@ node scripts/validate_v2_integration.mjs (Get-Command python).Source --batch-onl
 
 首次真实 worker 在加载 UNet 时触及 6144 MiB 内存保护；受限诊断将提交额度设为 10240 MiB 后约 11 秒完成同一模型推理，进程提交峰值约 8.6 GiB、驻留峰值约 3.7 GiB，PyTorch 显存分配峰值约 3061 MiB、保留峰值 3734 MiB。只将 LEFTREFILL_MEMORY_MIB 调为 10240，其他任务额度、串行运行、180 秒超时和模型算法保持不变；没有关闭资源保护或修改系统页文件。
 
-新增显式 GPU 验证入口 `python -B scripts/validate_local_repair.py --output storage/validation/local-repair-NEW`（新输出目录），使用临时 API 存储及合成重复圆纹，运行真实受限子进程；验证候选/合成结果蒙版外逐像素不变、蒙版内存在变化、AI/未核验标记及参考图来源、waiting_user→accepted、云调用数为零。最终证据在忽略目录 `storage/validation/local-repair-20261116-final/`；最初超限和 10 GiB 诊断记录另存于 `storage/validation/local-repair-20261116/`。安装后相关回归 49 项通过，额度调整后本地修复 19 项通过。真实文物素材质量尚未验收，合成样本推理成功不代表质量达标。未提交、推送、修改模型或发起付费调用。
+新增显式 GPU 验证入口 `python -B scripts/validation/validate_local_repair.py --output storage/validation/local-repair-NEW`（新输出目录），使用临时 API 存储及合成重复圆纹，运行真实受限子进程；验证候选/合成结果蒙版外逐像素不变、蒙版内存在变化、AI/未核验标记及参考图来源、waiting_user→accepted、云调用数为零。最终证据在忽略目录 `storage/validation/local-repair-20261116-final/`；最初超限和 10 GiB 诊断记录另存于 `storage/validation/local-repair-20261116/`。安装后相关回归 49 项通过，额度调整后本地修复 19 项通过。真实文物素材质量尚未验收，合成样本推理成功不代表质量达标。未提交、推送、修改模型或发起付费调用。
 
 范围收尾核对：已确认的 SVG 图形编辑、保存重开/来源追溯、同坐标叠加、修复条件引导和现有模型本地接入均有实现与验证证据。本次核对仅修正一处引导与实际请求不符的问题：前端当前提交修复框，并不自动传入发现的损伤蒙版，提示改为如实说明；不新增蒙版选择功能。引导及既有集成定向测试 64 项通过，差异格式检查通过。尚未完成的验收是报告所述真实典型文物案例的保真、孔洞/细线及修复合理性的人工核对；不据此自动启动模型优化、数据集整理或新增格式。多格式范围保持现有 PNG/SVG，未新增 DXF/PDF。Git 提交、推送及合并未获本次授权，不计作遗漏开发项。
 
@@ -66,7 +66,7 @@ node scripts/validate_v2_integration.mjs (Get-Command python).Source --batch-onl
 $env:PYTHONPATH = "backend"
 python -B -m pytest -q -p no:cacheprovider backend/tests tests
 node --test --test-isolation=none frontend/tests/<file>.test.mjs   # 逐个文件执行
-node scripts/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe --batch-only
+node scripts/validation/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe --batch-only
 ```
 
 - 后端 `backend/tests` 78 项及 2 个子测试、`tests` 85 项通过；前端 7 个测试文件共 128 项通过。`--test-isolation=none` 下同进程连续跑多个文件会互相干扰，需逐个执行；`--batch-only` 浏览器验收结果见前端接入第 15 节，非本次复跑。
@@ -78,7 +78,7 @@ node scripts/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe 
 - 提交前由非作者独立审查关键差异；与原远程开发分支 `3b58947` 对照，保留已有有效行为。使用账号在仓库规则中已有的管理员合并权限，没有修改规则。
 - 本地继续沿用 `zgx`，已快进同步合并提交；密钥、私有素材、验证产物和交付包不在提交中。后续资产布局调整作为独立提交交付，布局、断点及验证见[前端接入说明第 14 节](../guides/frontend-integration.md#14-2026-11-13-独立资产列与工序高度)。
 
-## 当前补充：2026-11-13 模型选择、修复前置与安全配置
+## 2026-11-13 模型选择、修复前置与安全配置
 
 - 用户选择新增真正的云端线稿和 Windows 当前用户加密存储，并授权合理真实调用测试。新增 `POST /jobs/cloud-lineart`，复用现有供应商、任务、资产及费用同意；提示词 `lineart-seedream-v1`，不自动重试或矢量化。
 - 新版改为八步，修复前置且可跳过，提取与 SVG 分开；云端输入支持裁切和已接受修复，刷新恢复修复候选及旧框。另修复同图换工序重复加载导致会话/选层丢失、晚到恢复覆盖勾选等问题。
@@ -122,20 +122,20 @@ node scripts/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe 
 
 ## 验证
 
-### 2026-11-13 新线稿模型接入
+### 2026-11-13 线稿模型接入（已由 v0.2.1 替换）
 
-- 将交付包 `model-package-2026-11-13/weights/` 的权重与推理配置部署到既有 `model/`；原交付包保留，不分发其中的私有样例。旧权重历史仍由 Git 管理，本次未提交或推送。
+- 将交付包 `datasets/lineart/model-package-2026-11-13/weights/` 的权重与推理配置部署到既有 `model/`；原交付包保留，不分发其中的私有样例。旧权重历史仍由 Git 管理，本次未提交或推送。
 - 模型版本 `lineart-gts2-tex-seed42-alpha0-tiled-v1`，权重标识 `e63084fb76094a0f3e9e4623f733e9351450e8c077475f97c81197bd3928cdc6`。固定部署 α=0、阈值 0.5，512 窗口 / 256 步长、渐变加权重叠融合、边缘复制填充并裁回原尺寸。输出沿用透明底黑线 PNG 和既有 SVG 接口。
 - `backend/app/services/texture_gated_net.py` 包含部署结构，完整严格载入线稿与门控权重，但 α=0 时只执行线稿分支；不依赖训练目录或下载预训练编码器。与训练项目原始 α=0 实现比较，512 样例的最大概率差为 `5.96e-8`，二值结果一致。
 - 使用现有 `D:/CondaEnvs/pattern-studio/python.exe`，Torch `2.9.1+cu128` / SMP `0.5.0` / RTX 5070 Laptop 验证：包内 `new200_B_191.png` 的墨量 7.35%；通过隔离 HTTP 服务和受限 worker 完成上传 → CUDA 线稿 → SVG，约 6.14 秒。
 - 包内 `pattern1600/p15.png`（1600×1600）分块推理约 3.39 秒，墨量 6.34%；该验证进程记录的 CUDA 峰值分配约 431 MiB（不代表系统总显存）。输出在忽略目录 `storage/validation/model-20261113/`。
 - 模型、能力发现与模型流水线定向回归：`python -B -m pytest tests/test_lineart.py tests/test_lineart_capabilities.py tests/test_dataset_api.py -q`，25 项通过。新增 4 个参数化场景覆盖原尺度坐标、边缘复制、小图、非整步长及狭长图拼接。
-- 该模型交付阶段用户暂缓真实云端验收，当时尚无云端密钥配置；后续两次真实调用见顶部当前补充。本地推理验证不等于真实照片保真或云端模型质量验收。
+- 该模型交付阶段用户暂缓真实云端验收，当时尚无云端密钥配置；后续两次真实调用见同日模型选择与修复记录。本地推理验证不等于真实照片保真或云端模型质量验收。
 
 ### 2026-11-13 云端候选生命周期前端接入
 
 - 新版工作台已接入按图 `flows` 历史恢复、首次 `continue` 与后续 `rerun` 本地重合成；关闭付费或缺少密钥时归档候选仍可读、可选，恢复和轮询只读已有任务，不重发云端请求。
-- 验证：后端 `tests/` 73 项、`backend/tests/` 23 项及 2 个子测试通过（本机沙箱对 `0o700` 临时目录不可列，使用一次性 shim，未改仓库测试）；前端 25 + 8 + 22 项通过。隔离夹具 live HTTP 完成 health → 上传 → 新模型 CUDA 线稿 + SVG → 平铺 → ZIP 导出 → 历史/设置读取；Chrome 完成归档层 → `continue` → 刷新恢复 → `rerun` 分支，云端调用计数保持 1、页面异常 0。`scripts/validate_v2_integration.mjs` 因本机沙箱 `spawn EPERM` 未整脚本执行，未计为自动化通过。
+- 验证：后端 `tests/` 73 项、`backend/tests/` 23 项及 2 个子测试通过（本机沙箱对 `0o700` 临时目录不可列，使用一次性 shim，未改仓库测试）；前端 25 + 8 + 22 项通过。隔离夹具 live HTTP 完成 health → 上传 → 新模型 CUDA 线稿 + SVG → 平铺 → ZIP 导出 → 历史/设置读取；Chrome 完成归档层 → `continue` → 刷新恢复 → `rerun` 分支，云端调用计数保持 1、页面异常 0。`scripts/validation/validate_v2_integration.mjs` 因本机沙箱 `spawn EPERM` 未整脚本执行，未计为自动化通过。
 - 未接入 `assets`/`jobs` 历史页与修复候选的刷新恢复。接口与细节见 [前端接入说明第 10 节](../guides/frontend-integration.md)。
 
 ### 2026-11-13 设置简化与费用门槛移除
@@ -184,14 +184,14 @@ node scripts/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe 
 ```powershell
 python -B -m pytest -q -p no:cacheprovider tests/test_dataset_api.py tests/test_api_p0.py tests/test_vector_c.py::test_local_rerun_preview_download_recolor_and_zip backend/tests/test_a_workflow.py
 node --test frontend/tests/workbench-regressions.test.mjs frontend/tests/settings.test.mjs
-node scripts/validate_a_browser.mjs (Get-Command python).Source
+node scripts/validation/validate_a_browser.mjs (Get-Command python).Source
 ```
 
 GPU 推理使用当前部署的模型权重和合成图。云端候选使用隔离归档夹具。真实素材保真、外部 SVG 编辑器验收和实际云端调用仍按协作计划验证。
 
 ### 2026-11-11 前端接入并合并 main
 
-新版前端（`frontend/next-v2/`）已接入本机服务并纳入版本库：`backend/app/api/frontend.py` 把新界面挂在 `/`，旧前端原文件未改、通过 `/legacy/` 只读对照；接口映射、CSP 与回退方式见 [前端接入说明](../guides/frontend-integration.md)。接入提交为 `016197b`，已于 2026-11-11 合并到 `main`。
+新版前端（`frontend/next-v2/`）已接入本机服务并纳入版本库：`backend/app/api/frontend.py` 把新界面挂在 `/`，旧前端原文件未改、通过 `/legacy/` 对照，两套页面共享可写 API；接口映射、CSP 与回退方式见 [前端接入说明](../guides/frontend-integration.md)。接入提交为 `016197b`，已于 2026-11-11 合并到 `main`。
 
 | 检查 | 结果 | 覆盖 |
 | --- | --- | --- |
@@ -218,7 +218,7 @@ node --test frontend/tests/settings.test.mjs frontend/tests/workbench-regression
 
 | 检查 | 结果 | 覆盖 |
 | --- | --- | --- |
-| 对比度核算 | 通过 | `python scripts/check_contrast.py` 解析 `next-v2/css/tokens.css` 算 22 组配对：正文 13.26:1、次要 8.53:1、弱化 7.26:1、极弱 5.53:1、主按钮 7.73:1、纸面正文 12.79:1、砖红错误 7.11:1 |
+| 对比度核算 | 通过 | `python scripts/validation/check_contrast.py` 解析 `next-v2/css/tokens.css` 算 22 组配对：正文 13.26:1、次要 8.53:1、弱化 7.26:1、极弱 5.53:1、主按钮 7.73:1、纸面正文 12.79:1、砖红错误 7.11:1 |
 | Lighthouse 无障碍 | 通过 | 首页 / 工作台（含资产与空态）/ 纹样库 / 设置均为 100；设置页首轮 96（警示面板内金色标签 4.07:1），改暗标签底后复跑 100 |
 | 截图核对 | 通过 | 五个页面 + 390 宽 + 七道工序导览，1440×900 / 780×1688 无头 Chrome 实拍，重出 `next-v2/review/` |
 | 页面复核 | 通过 | Chrome 1440×900 与 390×844：无横向溢出、控制台无报错、请求全部同源 |
@@ -244,7 +244,7 @@ $env:PYTHONPATH = 'backend'
 node frontend/tests/settings.test.mjs
 node --experimental-default-type=module --check frontend/workbench.js
 node --experimental-default-type=module --check frontend/settings.js
-node scripts/validate_a_browser.mjs D:/CondaEnvs/pattern-studio/python.exe
+node scripts/validation/validate_a_browser.mjs D:/CondaEnvs/pattern-studio/python.exe
 ```
 
 Edge 结果：`storage/validation/a/browser-checks.json`；同目录保存桌面和窄屏设置截图。产物不提交 Git。脚本结束时仅清理本次创建的临时浏览器配置与测试数据。
@@ -289,11 +289,11 @@ Edge 结果：`storage/validation/a/browser-checks.json`；同目录保存桌面
 
 - 令牌换成蜜蜡 · 沉褐，补 `--on-accent`、`--action-*`、`--paper-ink-3`；视图样式里的硬编码色号改为 `color-mix()` 派生，去掉彩色光晕与霓虹阴影，主操作改为「琥珀实心 + 墨字」。
 - 评审覆盖层的结构规则折进 `base/shell/home/workbench/library/settings` 的对应选择器；错误态从强调色剥离（砖红 `#e2a07f`）。
-- 删除 `frontend/next-v3/`、`/preview/` 路由、`PREVIEW_ROOT_NAME`/`PREVIEW_ENABLED`、`js/palette.js` 与 `.gitignore` 的预览条目；对比度工具迁到 `scripts/check_contrast.py`，评审记录迁到 [配色决定记录](../guides/palette-review.md)。
+- 删除 `frontend/next-v3/`、`/preview/` 路由、`PREVIEW_ROOT_NAME`/`PREVIEW_ENABLED`、`js/palette.js` 与 `.gitignore` 的预览条目；对比度工具迁到 `scripts/validation/check_contrast.py`，评审记录迁到 [配色决定记录](../guides/palette-review.md)。
 - 设置页警示面板里的金色标签在琥珀底上只有 4.07:1（Lighthouse 首轮 96），已把该面板内标签底改为暗底（6.7:1），复跑 100。
 - 保留 `next-v2` 第一批的 JS 改动（会话身份令牌、深链只加载一次、修复接纳等），配色只动样式与令牌。
 
-验证：`tests/` 69 passed；前端 3 个测试文件 45 passed；`python scripts/check_contrast.py` 22 组全部达标；隔离实例 `/` 200、`/preview/` 404、`/legacy/` 200；Chrome 五页 + 390 宽 + 导览浮层通过，Lighthouse 无障碍逐页 100；`review/` 截图重出。错误态（纹样库、设置页、工作台失败步骤与表单提示、轻提示 warn/done）已统一改用 `--error` / 铜绿，不再复用琥珀。
+验证：`tests/` 69 passed；前端 3 个测试文件 45 passed；`python scripts/validation/check_contrast.py` 22 组全部达标；隔离实例 `/` 200、`/preview/` 404、`/legacy/` 200；Chrome 五页 + 390 宽 + 导览浮层通过，Lighthouse 无障碍逐页 100；`review/` 截图重出。错误态（纹样库、设置页、工作台失败步骤与表单提示、轻提示 warn/done）已统一改用 `--error` / 铜绿，不再复用琥珀。
 
 环境说明：本机 DSH 沙箱把 `0o700` 目录变成创建者自己也无法列目录的对象，pytest 的 `tmp_path` 因此不可用；`tests/` 这轮用了一次性 shim（`storage/validation/v3-integration/pytest_tmpfix.py`，未入库）把 `tmp_path` 指到工作区普通目录。`backend/tests/` 里大量用例直接用 `tempfile.TemporaryDirectory()`，在本沙箱下无法运行，本轮未执行，不能据此判定它们通过或失败。没有重启已在运行的 8765 服务，也没有做真实素材质量、真实云端与第二批前端验收。
 
@@ -361,8 +361,8 @@ Edge 结果：`storage/validation/a/browser-checks.json`；同目录保存桌面
 - `node --test frontend/tests/*.test.mjs`：94 passed（本机可正常使用隔离模式；DSH 沙箱使用 `--test-isolation=none`）。
 - 现有 `D:/CondaEnvs/pattern-studio/python.exe`、`PYTHONPATH=backend`：`backend/tests/test_local_repair.py`、`backend/tests/test_cloud_lineart.py`、`backend/tests/test_a_workflow.py`、`backend/tests/test_image_history.py`、`tests/test_lineart_capabilities.py` 的主回归 50 passed、2 subtests passed；随后新增两种候选接受/导出及旧云端确认保护后，相关 7 项与新增 1 项分别通过。模型原交付检查也已通过。
 - 本地修复集成以替代生成验证区域保护、显式接受、SVG 与 ZIP、来源和历史；另用真实受限子进程验证缺少基础模型时本地失败，未创建云端调用。
-- `node scripts/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe`：真实 CUDA 线稿、独立矢量化、切图隔离、候选继续与重合成，以及修复入口缺失状态、清空重开通过。追加任务中心检查后以 `--archive-only` 定向复测通过。报告在 `storage/validation/v2-reliability/browser-checks.json`，后一次运行会覆盖同路径前一次报告。
-- 旧版 `scripts/validate_a_browser.mjs` 使用现有 Chrome（`PATTERN_STUDIO_TEST_EDGE` 指定）全部通过。原先历史加载超时是 reload 后误读旧文档健康状态，现已等待新文档完成；Edge 的本机启动限制未改系统配置解决。
+- `node scripts/validation/validate_v2_integration.mjs D:/CondaEnvs/pattern-studio/python.exe`：真实 CUDA 线稿、独立矢量化、切图隔离、候选继续与重合成，以及修复入口缺失状态、清空重开通过。追加任务中心检查后以 `--archive-only` 定向复测通过。报告在 `storage/validation/v2-reliability/browser-checks.json`，后一次运行会覆盖同路径前一次报告。
+- 旧版 `scripts/validation/validate_a_browser.mjs` 使用现有 Chrome（`PATTERN_STUDIO_TEST_EDGE` 指定）全部通过。原先历史加载超时是 reload 后误读旧文档健康状态，现已等待新文档完成；Edge 的本机启动限制未改系统配置解决。
 
 剩余限制：本机没有匹配的 SD2 基础模型，且服务环境缺少 diffusers、transformers、accelerate；本轮未安装依赖或修改运行环境。`pyproject.toml` 提供不替换主项目 NumPy/Pillow 的 `[leftrefill]` 可选依赖，基础模型路径及使用方式见 README。真实 LeftRefill GPU 修复、该组合的运行兼容性与真实素材质量仍待基础模型到位后验收，模拟生成不得当作质量成功。本轮只使用隔离临时实例，未启动正式 8765 服务、未触发真实付费调用。
 - 本次仍只有 3 次云端调用，未自动重发；改动随本次整理提交入库。

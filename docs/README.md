@@ -1,6 +1,8 @@
 # 项目文档
 
-安装、启动与日常操作见[项目 README](../README.md)。
+安装、启动与日常操作见[项目 README](../README.md)。离线评测包与原图归档见[数据集目录](../datasets/README.md)，脚本分类和本机迁移见[工作区整理记录](collaboration/maintenance-2026-12-23.md)。
+
+接口契约描述当前请求与数据格式。带日期的协作和验证记录保留当时的行为，模型版本与实测范围以对应发布记录为准。
 
 ## 使用与验证
 
@@ -22,6 +24,7 @@
 - [三人协作行动方案](collaboration/collaboration-action-plan.md)
 - [A 实施与交接记录](collaboration/a-implementation-status.md)
 - [C 矢量化实施与交接记录](collaboration/c-implementation-status.md)
+- [2026-12-23 工作区与数据集整理记录](collaboration/maintenance-2026-12-23.md)
 - [2026-11-22 项目整理记录](collaboration/maintenance-2026-11-22.md)
 
 正式前端的结构和页面路由见[新版前端 README](../frontend/next-v2/README.md)，设计交接材料见[设计目录](../design/README.md)。个人报告可放入本机的 `docs/local/`。

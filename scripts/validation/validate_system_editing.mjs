@@ -1,5 +1,5 @@
 // Offline browser acceptance for visual SVG editing, persistence and overlay.
-// Run: node scripts/validate_system_editing.mjs D:/CondaEnvs/pattern-studio/python.exe
+// Run: node scripts/validation/validate_system_editing.mjs D:/CondaEnvs/pattern-studio/python.exe
 // Uses a temporary API store and Chrome profile; all artifacts stay in ignored storage/.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const python = process.argv[2] || "D:/CondaEnvs/pattern-studio/python.exe";
 const browserExecutable = process.env.PATTERN_STUDIO_TEST_BROWSER || process.env.PATTERN_STUDIO_TEST_EDGE ||
   "C:/Program Files/Google/Chrome/Application/chrome.exe";

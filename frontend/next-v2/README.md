@@ -2,12 +2,10 @@
 
 这是本机工作台的正式前端，由 `backend/app/api/frontend.py` 挂载在
 **http://127.0.0.1:8765/**；旧前端原文件保留在 `frontend/` 根目录，同一服务下通过
-**http://127.0.0.1:8765/legacy/** 只读对照。接入架构、接口映射与回退方式见
+**http://127.0.0.1:8765/legacy/** 可供对照。两套界面都能修改同一份数据和设置。接入架构、接口映射与回退方式见
 [docs/guides/frontend-integration.md](../../docs/guides/frontend-integration.md)。
 
-本目录于 2026-11-11 作为接入提交合并到 `main`。`frontend/next/` 与
-`frontend/next-v2-backup-20261110/` 是仅保留在本机的旧版草稿，已写入 `.gitignore`，
-不属于仓库内容。
+本目录于 2026-11-11 作为接入提交合并到 `main`。本机旧草稿归在 `design/local/`，不随源码分发。
 
 ## 运行
 
@@ -57,7 +55,7 @@ export default {
 | --- | --- |
 | `#/home` | 首页：最近成果、接着上次、八道工序（配样例图、高亮跟随真实进度）、云端与本机流程 |
 | `#/workbench?image=<id>&asset=<id>&stage=<1-8>&v=2` | 工作台：来源、裁切、可选修复、候选、提取、蒙版、矢量化、平铺/导出；独立左侧纹样列与自适应工序行高，无 v 参数的旧链接按旧编号兼容 |
-| `#/tasks?job=<id>` | 任务：本机任务索引与详情；失败可重试、运行中可取消，可跳回工作台 |
+| `#/tasks?job=<id>` | 任务：本机任务索引与详情；按任务状态提供重试或取消，结果未知的云端调用需先核对，可跳回工作台 |
 | `#/library?open=<assetId>` | 纹样库：真实纹样分页、筛选、档案抽屉 |
 | `#/settings` | 设置：云端 API Key、本机状态与版本 |
 | `#/notes` | 使用说明：工序、快捷键、数据边界、故障排查 |
@@ -78,14 +76,14 @@ export default {
 中文界面、可见文字最小 12px、正文 14px。
 
 配色令牌集中在 `css/tokens.css`（全部颜色来自令牌，视图样式里不写死色号）；
-改完令牌在仓库根目录跑 `python scripts/check_contrast.py` 复核 WCAG 对比度。
+改完令牌在仓库根目录跑 `python scripts/validation/check_contrast.py` 复核 WCAG 对比度。
 配色过程与参数见 [docs/guides/palette-review.md](../../docs/guides/palette-review.md)。
 
 ## 数据与边界
 
 - 真实数据来自 `/api/v1`，图片、任务、纹样与 SQLite 历史保存在本机 `storage/api/`。
 - 当前操作会话在内存里。浏览器本地存储仅记录上次打开的工作台位置，供恢复纹样、版本和工序；工作台选入列表保存在服务端。
-- 云端候选与局部修复需要配置密钥并打开设置里的「允许云端计费调用」；未配置时界面显示原因，本地流程照常可用。
+- 云端候选、云端线稿和云端修复需要密钥及「允许云端计费调用」。本地 LeftRefill 修复另需基础权重与 CUDA 环境，不使用云端密钥。
 - 旧前端（`frontend/index.html` 等）连接同一份本机数据；旧版入口与正式界面共用云端计费开关，改动会写入同一配置。
 
 ## 已知限制

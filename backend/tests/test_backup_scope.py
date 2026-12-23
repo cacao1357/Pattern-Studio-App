@@ -14,7 +14,10 @@ def test_snapshot_restores_legacy_image_and_excludes_local_drafts(tmp_path):
         target = project / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(root / name, target)
-    drafts = ("docs/local/notes.md", "frontend/next/index.html", "frontend/next-v2-backup-20261110/index.html")
+    drafts = (
+        "datasets/manifest.json", "design/local/index.html", "docs/local/notes.md",
+        "frontend/next/index.html", "frontend/next-v2-backup-20261110/index.html",
+    )
     for name in drafts:
         target = project / name
         target.parent.mkdir(parents=True, exist_ok=True)
